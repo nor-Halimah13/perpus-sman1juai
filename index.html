@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Perpus SMAN 1 Juai</title>
+    <style>
+        :root {
+            --primary: #0f172a; --accent: #2563eb; --success: #22c55e;
+            --warning: #f59e0b; --danger: #ef4444; --info: #06b6d4; --bg: #f1f5f9;
+        }
+
+        body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: #334155; }
+        header { 
+            background: var(--primary); color: white; padding: 1rem 5%; 
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .container { width: 95%; max-width: 1100px; margin: 25px auto; }
+        .card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); margin-bottom: 25px; }
+
+        /* Admin Layout */
+        .admin-menu-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { 
+            padding: 10px 20px; border-radius: 8px; border: 1px solid #e2e8f0; 
+            background: #f8fafc; cursor: pointer; font-weight: 600; transition: 0.3s;
+        }
+        .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        input, select { padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; width: 100%; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--accent); }
+        
+        button { padding: 12px 20px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-primary { background: var(--accent); color: white; width: 100%; }
+
+        /* Table & Badges */
+        .filter-container { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+        .filter-btn { padding: 8px 16px; border-radius: 30px; border: 1px solid #e2e8f0; background: white; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .filter-btn.active { background: var(--accent); color: white; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f8fafc; padding: 15px; text-align: left; font-size: 12px; color: #64748b; }
+        td { padding: 18px 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+        .badge { padding: 5px 12px; border-radius: 30px; font-size: 10px; font-weight: 700; color: white; }
+        .bg-x { background: #3b82f6; } .bg-xi { background: #8b5cf6; } .bg-xii { background: #ec4899; }
+        .bg-sastra { background: #f43f5e; } .bg-umum { background: #64748b; }
+
+        #adminPanel { display: none; border: 2px dashed var(--accent); background: #eff6ff; }
+        .btn-action { padding: 6px 10px; font-size: 11px; color: white; min-width: 70px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size: 24px;">📚</span>
+        <h2 style="margin:0;">E-PERPUS SMAN 1 JUAI</h2>
+    </div>
+    <button style="background:#334155; color:white;" id="loginBtn" onclick="toggleAdmin()">🔒 LOGIN ADMIN</button>
+</header>
+
+<div class="container">
+    <div id="adminPanel" class="card">
+        <div class="admin-menu-tabs">
+            <button class="tab-btn active" onclick="switchAdminTab('tambah', this)">✨ Koleksi Buku</button>
+            <button class="tab-btn" onclick="switchAdminTab('stokMasuk', this)">📥 Buku Masuk</button>
+            <button class="tab-btn" onclick="switchAdminTab('stokKeluar', this)">📤 Buku Keluar</button>
+        </div>
+
+        <div id="formTambah">
+            <div class="grid-form">
+                <input type="text" id="judul" placeholder="Judul Buku">
+                <input type="text" id="pengarang" placeholder="Pengarang">
+                <input type="number" id="tahun" placeholder="Tahun Terbit">
+                <select id="kategori">
+                    <option value="Kelas X">Kelas X</option>
+                    <option value="Kelas XI">Kelas XI</option>
+                    <option value="Kelas XII">Kelas XII</option>
+                    <option value="Buku Umum">Buku Umum</option>
+                    <option value="Novel">Novel</option>
+                </select>
+                <input type="number" id="stok" placeholder="Stok Awal">
+                <button class="btn-primary" onclick="simpanBuku()">SIMPAN DATA</button>
+            </div>
+        </div>
+
+        <div id="formStokCepat" style="display:none;">
+            <p id="labelStokCepat" style="font-weight:bold;"></p>
+            <div class="grid-form">
+                <select id="pilihBuku" onchange="cekPilihanLainnya(this.value)">
+                    <option value="">-- Pilih Judul Buku --</option>
+                    <option value="LAINNYA" style="font-weight:bold; color:var(--accent);">+ Tulis Judul Baru...</option>
+                </select>
+                
+                <input type="text" id="inputJudulBaru" placeholder="Ketik Judul Baru di Sini..." style="display:none; border-color:var(--accent);">
+                
+                <input type="number" id="jumlahStokCepat" placeholder="Jumlah Buku">
+                <input type="text" id="ketStokCepat" placeholder="Keterangan (Opsional)">
+                <button id="btnProsesStok" class="btn-primary" onclick="prosesStokCepat()">UPDATE DATA</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterKategori('Semua', this)">Semua</button>
+            <button class="filter-btn" onclick="filterKategori('Kelas X', this)">Kelas X</button>
+            <button class="filter-btn" onclick="filterKategori('Kelas XI', this)">Kelas XI</button>
+            <button class="filter-btn" onclick="filterKategori('Kelas XII', this)">Kelas XII</button>
+            <button class="filter-btn" onclick="filterKategori('Buku Umum', this)">Umum</button>
+        </div>
+        <input type="text" id="searchInput" placeholder="Cari judul..." onkeyup="cariBuku()" style="border-radius:30px; margin: 15px 0;">
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Informasi Buku</th>
+                        <th>Kategori</th>
+                        <th>Stok</th>
+                        <th class="admin-only" style="display:none">Logistik</th>
+                    </tr>
+                </thead>
+                <tbody id="bookList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxJ_g_X9QPfQePL6nyAWcPw1Y0rJNC9nPBxDUxyOnkHRNAKebcQDhMPWSzlqSusuNRo/exec';
+    let isAdmin = false;
+    let modeStok = "";
+    let books = [
+        { id: 1, judul: "Geografi", pengarang: "BUD", tahun: 2024, kategori: "Kelas XI", stok: 35 },
+        { id: 2, judul: "Matematika Wajib", pengarang: "Kemdikbud", tahun: 2023, kategori: "Kelas X", stok: 15 },
+        { id: 3, judul: "Laskar Pelangi", pengarang: "Andrea Hirata", tahun: 2005, kategori: "Novel", stok: 5 }
+    ];
+
+    function toggleAdmin() {
+        if (!isAdmin) {
+            if (prompt("Password Admin:") === "admin123") {
+                isAdmin = true;
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('loginBtn').innerText = "🔓 LOGOUT";
+                updatePilihanBuku();
+                renderTabel();
+            }
+        } else {
+            isAdmin = false;
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('loginBtn').innerText = "🔒 LOGIN ADMIN";
+            renderTabel();
+        }
+    }
+
+    function switchAdminTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('formTambah').style.display = tab === 'tambah' ? 'block' : 'none';
+        document.getElementById('formStokCepat').style.display = tab === 'tambah' ? 'none' : 'block';
+        if(tab !== 'tambah') {
+            modeStok = tab === 'stokMasuk' ? 'Masuk' : 'Keluar';
+            document.getElementById('labelStokCepat').innerText = modeStok === 'Masuk' ? "📥 Form Buku Masuk" : "📤 Form Buku Keluar";
+            document.getElementById('btnProsesStok').style.background = modeStok === 'Masuk' ? 'var(--success)' : 'var(--danger)';
+            updatePilihanBuku();
+        }
+    }
+
+    function updatePilihanBuku() {
+        const select = document.getElementById('pilihBuku');
+        select.innerHTML = '<option value="">-- Pilih Judul Buku --</option><option value="LAINNYA" style="font-weight:bold; color:var(--accent);">+ Tulis Judul Baru...</option>';
+        books.forEach((b, i) => {
+            select.innerHTML += `<option value="${i}">${b.judul} (${b.tahun})</option>`;
+        });
+    }
+
+    function cekPilihanLainnya(val) {
+        const inputBaru = document.getElementById('inputJudulBaru');
+        inputBaru.style.display = (val === "LAINNYA") ? "block" : "none";
+    }
+
+    function prosesStokCepat() {
+        const selectVal = document.getElementById('pilihBuku').value;
+        const jml = parseInt(document.getElementById('jumlahStokCepat').value);
+        
+        if(!jml) return alert("Masukkan jumlah buku!");
+
+        if(selectVal === "LAINNYA") {
+            const judulBaru = document.getElementById('inputJudulBaru').value;
+            if(!judulBaru) return alert("Ketik judul buku barunya!");
+            
+            // Tambahkan sebagai buku baru
+            books.unshift({ id: Date.now(), judul: judulBaru, pengarang: "-", tahun: new Date().getFullYear(), kategori: "Buku Umum", stok: jml });
+            alert(`Buku "${judulBaru}" berhasil didaftarkan dan stok diperbarui!`);
+        } else if(selectVal !== "") {
+            if(modeStok === 'Masuk') books[selectVal].stok += jml;
+            else {
+                if(books[selectVal].stok < jml) return alert("Stok tidak cukup!");
+                books[selectVal].stok -= jml;
+            }
+            alert("Stok berhasil diperbarui!");
+        } else {
+            return alert("Pilih judul buku dulu!");
+        }
+
+        // Reset Form
+        document.getElementById('inputJudulBaru').value = "";
+        document.getElementById('inputJudulBaru').style.display = "none";
+        document.getElementById('pilihBuku').value = "";
+        document.getElementById('jumlahStokCepat').value = "";
+        renderTabel();
+        updatePilihanBuku();
+    }
+
+    function simpanBuku() {
+        // 1. Ambil data dari kotak input (Tadi bagian ini terhapus di Screenshot 97)
+        const judul = document.getElementById('judul').value;
+        const pengarang = document.getElementById('pengarang').value;
+        const tahun = document.getElementById('tahun').value;
+        const kategori = document.getElementById('kategori').value;
+        const stok = parseInt(document.getElementById('stok').value);
+
+        // 2. Cek apakah judul dan stok sudah diisi
+        if(!judul || !stok) return alert("Isi minimal Judul dan Stok!");
+
+        // 3. Beri tahu user kalau proses pengiriman dimulai
+        alert("Sedang mengirim data ke Google Sheets... Klik OK dan tunggu sebentar.");
+
+        // 4. Proses kirim ke Google Sheets
+        fetch(scriptURL, {
+            method: 'POST',
+            body: JSON.stringify({ 
+                action: 'tambah', 
+                judul: judul, 
+                pengarang: pengarang, 
+                tahun: tahun, 
+                kategori: kategori, 
+                stok: stok 
+            })
+        })
+        .then(res => {
+            alert("Berhasil! Buku '" + judul + "' sudah tersimpan permanen di Google Sheets.");
+            location.reload(); // Refresh halaman agar data terbaru muncul
+        })
+        .catch(error => {
+            alert("Waduh, gagal kirim Mas: " + error.message);
+        });
+    }
+
+    function renderTabel(data = books) {
+        const list = document.getElementById('bookList');
+        list.innerHTML = "";
+        data.forEach((b, index) => {
+            let bClass = b.kategori.includes('X') ? (b.kategori === 'Kelas X' ? 'bg-x' : (b.kategori === 'Kelas XI' ? 'bg-xi' : 'bg-xii')) : (b.kategori === 'Novel' ? 'bg-sastra' : 'bg-umum');
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><b>${b.judul} (${b.tahun})</b><br><small>Oleh: ${b.pengarang}</small></td>
+                <td><span class="badge ${bClass}">${b.kategori}</span></td>
+                <td><b>${b.stok}</b></td>
+                ${isAdmin ? `<td><button class="btn-action" style="background:var(--danger)" onclick="hapus(${index})">Hapus</button></td>` : ''}
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    function hapus(i) { if(confirm("Hapus buku ini?")) { books.splice(i,1); renderTabel(); updatePilihanBuku(); } }
+    function filterKategori(k, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTabel(k === 'Semua' ? books : books.filter(b => b.kategori === k));
+    }
+    function cariBuku() {
+        const s = document.getElementById('searchInput').value.toLowerCase();
+        renderTabel(books.filter(b => b.judul.toLowerCase().includes(s)));
+    }
+    renderTabel();
+</script>
+</body>
+</html>
